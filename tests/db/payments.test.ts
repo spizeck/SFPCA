@@ -894,6 +894,12 @@ describe("listUnpaidRegistrations + payment reminder — ledger truth only", () 
 
   test("evaluator queues the reminder and stops once settled", async () => {
     const { registration } = await seedRegistered({ due: 2000 });
+    // Backdate registeredAt so eligibility relative to ctx.asOf does not
+    // depend on wall-clock time passing the grace-window cutoff.
+    await db
+      .update(schema.registrations)
+      .set({ registeredAt: new Date("2026-06-01T12:00:00Z") })
+      .where(eq(schema.registrations.id, registration.id));
     const ctx = { asOf: "2026-12-01", siteUrl: "https://example.test" };
     const items = await evaluateRegistrationPaymentReminders(ctx, db);
     const mine = items.find((i) => i.relatedId === registration.id);
