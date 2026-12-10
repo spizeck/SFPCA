@@ -224,6 +224,15 @@ test.describe("public accessibility", () => {
   }) => {
     await page.goto("/");
     await dismissConsentNotice(page);
+    // The consent dialog intentionally captures focus while present. Reset
+    // focus after dismissing it so the assertion starts from the document's
+    // sequential-focus entry point rather than implementation-dependent
+    // focus cleanup inside the removed dialog.
+    await page.evaluate(() => {
+      document.body.tabIndex = -1;
+      document.body.focus();
+      document.body.removeAttribute("tabindex");
+    });
 
     await page.keyboard.press("Tab");
     const skipLink = page.getByRole("link", { name: "Skip to main content" });
